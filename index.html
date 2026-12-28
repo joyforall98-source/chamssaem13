@@ -1125,14 +1125,14 @@ void main(){
   };
   addEventListener('resize', layout); layout();
   addEventListener('scroll', () => { dirty = true; }, { passive: true });
-  let mx = 0, tmx = 0, f = 1, frame = 0;
+  let mx = 0, tmx = 0, f = 1, last = 0;
   if (!coarse) addEventListener('pointermove', e => { tmx = e.clientX / innerWidth - .5; }, { passive: true });
   const t0 = performance.now();
   const loop = now => {
     requestAnimationFrame(loop);
-    frame++;
-    if (coarse && frame % 2) return; // ponytail: 휴대폰은 30fps로 그림, 느린 기기 많으면 해상도부터 낮출 것
-    mx += (tmx - mx) * .05; f += (focusTarget - f) * .06;
+    if ((coarse || !dirty) && now - last < 28) return; // ponytail: 스크롤할 때만 화면 주사율대로, 그 밖에는 약 30fps. 느린 기기 많으면 해상도부터 낮출 것
+    const k = coarse ? 1 : Math.min(2, (now - last) / 16.7); last = now; // 30fps로 그려도 움직이는 빠르기는 그대로
+    mx += (tmx - mx) * .05 * k; f += (focusTarget - f) * .06 * k;
     const moving = Math.abs(focusTarget - f) > .002 || Math.abs(tmx - mx) > .001;
     if (RM && !dirty && !moving) return;
     dirty = false;
